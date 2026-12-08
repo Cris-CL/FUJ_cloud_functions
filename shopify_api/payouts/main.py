@@ -144,6 +144,10 @@ def update_shopify_payout(data=None, context=None):
 
     # pandas 2.x: pre-convert timezone-aware datetime columns before astype
     df["processed_at"] = pd.to_datetime(df["processed_at"], utc=True).dt.tz_convert(None)
+    # created_at was added to the API response in Dec 2026; older API versions don't send it
+    if "created_at" not in df.columns:
+        df["created_at"] = None
+    df["created_at"] = pd.to_datetime(df["created_at"], utc=True).dt.tz_convert(None)
 
     df = df.astype(
         {
@@ -155,6 +159,7 @@ def update_shopify_payout(data=None, context=None):
             "fee": "float64",
             "net": "float64",
             "processed_at": "datetime64[ns]",
+            "created_at": "datetime64[ns]",
             "adjustment_order_transactions": "str",
             "adjustment_reason": "str",
         },
